@@ -10,6 +10,7 @@ for (const [address, bits] of [
   ["224.0.0.0", 3],
 ]) reserved.addSubnet(address, bits);
 reserved.addAddress("43.173.41.24");
+reserved.addAddress("43.173.1.205");
 
 export function isStoreIpv4(address) {
   return typeof address === "string" && isIPv4(address) && !reserved.check(address);

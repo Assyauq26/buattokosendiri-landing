@@ -2,7 +2,9 @@
 set -Eeuo pipefail
 set +x
 umask 077
-[[ $EUID -eq 0 && $(hostname) == VM-0-15-ubuntu ]] || exit 1
+[[ $EUID -eq 0 ]] || exit 1
+operator_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)
+python3 "$operator_dir/verify-target.py"
 backup=${1:-}
 [[ $backup =~ ^/var/backups/btos-platform/[0-9]{8}T[0-9]{6}Z$ ]] || exit 1
 sha=$(cat "$backup/previous-sha")

@@ -3,10 +3,11 @@
 set -Eeuo pipefail
 set +x
 umask 077
-[[ $EUID -eq 0 && $(hostname) == VM-0-15-ubuntu ]] || { echo 'Authorized Tencent operator required'; exit 1; }
+[[ $EUID -eq 0 ]] || { echo 'Authorized Tencent operator required'; exit 1; }
 sha=${1:-}
 [[ $sha =~ ^[a-f0-9]{40}$ ]] || exit 1
 source_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)
+python3 "$source_dir/deploy/verify-target.py"
 [[ $(git -c safe.directory="$source_dir" -C "$source_dir" rev-parse HEAD) == "$sha" ]] || exit 1
 [[ -z $(git -c safe.directory="$source_dir" -C "$source_dir" status --porcelain) ]] || { echo 'Dirty source rejected'; exit 1; }
 [[ $(df -Pk /var | awk 'NR==2 {print $4}') -gt 3000000 ]] || { echo 'At least 3 GB free needed'; exit 1; }
