@@ -2,7 +2,7 @@
   "official_baseline": "v1.9.2",
   "baseline_sha": "d9baa765fb59572b2f51917a02a52b1fe30aa506",
   "feature_sha": "70de20dff37b90819392b0681c6677b6e82120f4",
-  "candidate_sha": "fdef2c92b85ec85fc28fcfc85088c96467e21fff",
+  "candidate_sha": "f41e207b9446923980c4034377ae9580c644cd35",
   "official_artifact_verified": true,
   "migration_files_unchanged": 35,
   "prisma_schema_unchanged": true,

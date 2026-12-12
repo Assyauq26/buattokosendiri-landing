@@ -1,5 +1,5 @@
 {
-  "activated": false,
+  "activated": true,
   "scope": "authorized pilot only; public provisioning remains disabled",
   "officialStable": {
     "repository": "Assyauq26/buattokoonline",
@@ -11,17 +11,17 @@
   },
   "darkJeansCandidate": {
     "version": "v1.9.3",
-    "sha": "fdef2c92b85ec85fc28fcfc85088c96467e21fff",
+    "sha": "f41e207b9446923980c4034377ae9580c644cd35",
     "published": false,
     "approvedForDistribution": false,
     "automaticTenantUpdates": false
   },
   "existingTrustKeyId": "btos-release-202611",
   "blockers": [
-    "Explicit empty VPS and test domain for fresh installer pilot not yet supplied",
     "Original catalog signing key and authenticated catalog history have not been recovered",
-    "Manual mailbox/OTP/session verification pending",
-    "No manual theme or controlled updater activation acceptance yet"
+    "Manual theme and controlled updater activation acceptance remain pending"
   ],
-  "policy": "Do not fabricate approval, replace tenant trust roots, use the central VPS for installation, or reinstall an existing seller"
+  "policy": "Do not fabricate approval, replace tenant trust roots, use the central VPS for installation, or reinstall an existing seller",
+  "newVpsInstallationTest": "waived_by_owner_no_new_install_executed",
+  "otpVerification": "mailbox_and_login_confirmed_by_owner_original_uuid_confirmed_by_server"
 }
