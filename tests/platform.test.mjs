@@ -107,6 +107,25 @@ test("latest release is pinned at issuance, persists across a new release, and l
   } finally {cfg.installerLatest=old;cfg.local=true;discoveredRelease=undefined;}
 });
 
+test('reviewed production pilot pin fails closed on newer release, discovery failure and public scope', async () => {
+  const owner=await session(pool,'pilot@example.com');
+  const headers={Cookie:owner.cookie};
+  assert.equal((await req('/store',{...setup,name:'Pinned Pilot',domain:'pin-pilot.example.com',adminEmail:'pilot@example.com'},headers)).status,200);
+  const old={local:cfg.local,installerLatest:cfg.installerLatest,sellerPilotOnly:cfg.sellerPilotOnly,releases:cfg.releases};
+  const pinned={...release,source:'github-stable',asset:{digest:'f'.repeat(64)}};
+  Object.assign(cfg,{local:false,installerLatest:false,sellerPilotOnly:true,releases:[pinned]});
+  try {
+    discoveredRelease=pinned;
+    assert.equal((await req('/pairing',{},headers)).status,200);
+    discoveredRelease={...pinned,version:'v1.0.1',sha:'b'.repeat(40)};
+    assert.equal((await req('/pairing',{},headers)).status,503);
+    discoveredRelease=new Error('GitHub unavailable');
+    assert.equal((await req('/pairing',{},headers)).status,503);
+    discoveredRelease=pinned;cfg.sellerPilotOnly=false;
+    assert.equal((await req('/pairing',{},headers)).status,503);
+  } finally { Object.assign(cfg,old);discoveredRelease=undefined; }
+});
+
 test("one-paste enrollment is the default for ordinary sellers without an email allowlist", async () => {
   for (const address of ["public-first@example.com", "public-second@example.com"]) {
     const owner = await session(pool, address);

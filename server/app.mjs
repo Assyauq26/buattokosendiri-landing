@@ -673,6 +673,16 @@ export function createApp({ pool, config, sendMail, checkDns = checkStoreDns, re
       try { release = config.installerLatest ? await resolveInstallerRelease() : config.releases[0]; }
       catch { reject(503, "Versi stabil terbaru belum dapat diverifikasi. Coba lagi sebentar; installer tidak memakai versi lama."); }
       if (!release) reject(503, "Rilis installer belum tersedia.");
+      if (!config.installerLatest && !config.local && release.source === 'github-stable') {
+        // A reviewed pin may enable a bounded pilot while signing recovery is
+        // pending. It must never become a public or stale-version fallback.
+        if (!config.sellerPilotOnly) reject(503, 'Rilis pilot belum tersedia untuk provisioning umum.');
+        let latest;
+        try { latest = await resolveInstallerRelease(); }
+        catch { reject(503, 'Versi stabil terbaru belum dapat diverifikasi. Installer tidak memakai versi lama.'); }
+        if (latest.version !== release.version || latest.sha !== release.sha || latest.asset?.digest !== release.asset?.digest)
+          reject(503, 'Rilis stabil berubah. Persetujuan pilot perlu diperbarui operator.');
+      }
       if (config.installerLatest && !config.local) {
         let approved;
         try {
