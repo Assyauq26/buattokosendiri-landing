@@ -1,0 +1,27 @@
+{
+  "activated": false,
+  "scope": "authorized pilot only; public provisioning remains disabled",
+  "officialStable": {
+    "repository": "Assyauq26/buattokoonline",
+    "version": "v1.9.2",
+    "sha": "d9baa765fb59572b2f51917a02a52b1fe30aa506",
+    "assetSha256": "141fbdab97353f6def26aa7501aac3e953d58e0afbbc0f12acdcb9cd1efba56f",
+    "assetBytes": 8782998,
+    "archiveFilesVerified": true
+  },
+  "darkJeansCandidate": {
+    "version": "v1.9.3",
+    "sha": "fdef2c92b85ec85fc28fcfc85088c96467e21fff",
+    "published": false,
+    "approvedForDistribution": false,
+    "automaticTenantUpdates": false
+  },
+  "existingTrustKeyId": "btos-release-202611",
+  "blockers": [
+    "Explicit empty VPS and test domain for fresh installer pilot not yet supplied",
+    "Original catalog signing key and authenticated catalog history have not been recovered",
+    "Manual mailbox/OTP/session verification pending",
+    "No manual theme or controlled updater activation acceptance yet"
+  ],
+  "policy": "Do not fabricate approval, replace tenant trust roots, use the central VPS for installation, or reinstall an existing seller"
+}

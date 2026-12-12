@@ -1,0 +1,18 @@
+{
+  "official_baseline": "v1.9.2",
+  "baseline_sha": "d9baa765fb59572b2f51917a02a52b1fe30aa506",
+  "feature_sha": "70de20dff37b90819392b0681c6677b6e82120f4",
+  "candidate_sha": "fdef2c92b85ec85fc28fcfc85088c96467e21fff",
+  "official_artifact_verified": true,
+  "migration_files_unchanged": 35,
+  "prisma_schema_unchanged": true,
+  "dependencies_unchanged": true,
+  "installer_updater_unchanged": true,
+  "trust_unchanged": true,
+  "new_version": "1.9.3",
+  "supported_initial_upgrade_from": [
+    "1.9.2"
+  ],
+  "public_release_published": false,
+  "tenant_updates_performed": 0
+}

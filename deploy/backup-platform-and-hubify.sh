@@ -23,6 +23,9 @@ for database in platform hubify; do
 done
 tar -czf "$backup/config.tgz" -C / etc/btos-platform etc/btos-platform-target.json etc/single-store opt/single-store/deploy
 tar -czf "$backup/hubify-media.tgz" -C /var/lib/single-store media
+if [[ -d /var/backups/btos-legacy-recovery ]]; then
+  tar -czf "$backup/legacy-recovery.tgz" -C /var/backups btos-legacy-recovery
+fi
 docker run --rm --network none -v single-store_caddy_data:/data:ro -v single-store_caddy_config:/config:ro -v "$backup:/backup" --entrypoint tar caddy:2-alpine -czf /backup/caddy-storage.tgz -C / data config
 (cd "$backup"; sha256sum *.tgz *.dump > SHA256SUMS; sha256sum -c SHA256SUMS)
 printf '%s\n' "$backup" > "$root/latest"

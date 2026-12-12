@@ -3,6 +3,8 @@
 # btos-platform_web, validate the combined Caddyfile, then reload atomically.
 # Public ACME issuance requires DNS cutover OR an operator-provided DNS-01 certificate.
 buattokosendiri.web.id, www.buattokosendiri.web.id {
+  @operatorOnly path /api/platform/internal /api/platform/internal/*
+  respond @operatorOnly 404
   @www host www.buattokosendiri.web.id
   redir @www https://buattokosendiri.web.id{uri} permanent
   reverse_proxy btos-platform-app-1:8080
