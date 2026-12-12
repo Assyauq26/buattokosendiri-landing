@@ -22,10 +22,11 @@ def publish(initialize=False):
         fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
         key=KEY_DIR/(KEY_ID+'.pem');destination=CATALOG/'catalog.json'
         KEY_DIR.mkdir(mode=0o700,exist_ok=True);CATALOG.mkdir(mode=0o755,exist_ok=True)
+        CATALOG.chmod(0o755)
         if KEY_DIR.stat().st_mode&0o077:raise RuntimeError('unsafe key directory')
         if initialize:
-            if key.exists() or destination.exists():raise RuntimeError('genesis already exists; use refresh')
-            subprocess.run(['openssl','genpkey','-algorithm','ED25519','-out',str(key)],check=True,capture_output=True)
+            if destination.exists():raise RuntimeError('genesis already exists; use refresh')
+            if not key.exists():subprocess.run(['openssl','genpkey','-algorithm','ED25519','-out',str(key)],check=True,capture_output=True)
             key.chmod(0o600)
             pub=subprocess.check_output(['openssl','pkey','-in',str(key),'-pubout'],text=True)
             (CATALOG/'recovery-public.pem').write_text(pub)
@@ -45,7 +46,7 @@ def publish(initialize=False):
         # prior envelope before accepting any history or sequence change.
         source=CATALOG/'refresh-input.json';source.write_text(json.dumps(payload))
         try:
-            subprocess.run(['docker','run','--rm','--network','none','--read-only','--cap-drop','ALL',
+            subprocess.run(['docker','run','--rm','--user','0:0','--network','none','--read-only','--cap-drop','ALL',
                 '--security-opt','no-new-privileges:true','--memory','128m','--cpus','0.5',
                 '-v',str(SCRIPT)+':/operator/sign.mjs:ro','-v',str(KEY_DIR)+':/signing:ro',
                 '-v',str(CATALOG)+':/catalog','--entrypoint','node',IMAGE,'/operator/sign.mjs',
