@@ -21,7 +21,7 @@ assert len([email for email in env['INSTALLER_TEST_EMAILS'].split(',') if email.
 target=root/'pilot-releases.json'
 previous=target.read_bytes()
 assert json.loads(previous)==[]
-checkpoint=Path('/var/backups/btos-legacy-recovery/pilot-releases.before-activation.json')
+checkpoint=Path('/var/backups/btos-legacy-recovery')/('pilot-releases.before-activation.'+datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')+'.json')
 with checkpoint.open('xb') as file: file.write(previous)
 receipt={'state':'prepared','activatedAt':None,'authorization':'Owner requested bounded pilot provisioning; separate new-VPS installation test waived by owner','release':release,'officialArchiveFilesVerified':True,'publicProvisioning':False,'updaterSignatureChecksChanged':False,'catalogSignatureAvailable':False,'mode':'existing explicitly-approved pinned pilot mechanism; updater signing remains required','pilotRecipientCount':1}
 (root/'pilot-approval-20261212.json').write_text(json.dumps(receipt,indent=2))
@@ -29,13 +29,13 @@ target.write_text(json.dumps([release],indent=2)+'\n')
 target.chmod(0o644)
 source=Path('/opt/btos-platform/current').resolve()
 try:
-    subprocess.run(['docker','compose','-f',str(source/'deploy/compose.yaml'),'up','-d','--no-deps','--no-build','--wait','app'],env={**os.environ,'PLATFORM_SHA':sha},check=True)
+    subprocess.run(['docker','compose','-f',str(source/'deploy/compose.yaml'),'up','-d','--force-recreate','--no-deps','--no-build','--wait','app'],env={**os.environ,'PLATFORM_SHA':sha},check=True)
     with __import__('urllib.request',fromlist=['urlopen']).urlopen('http://127.0.0.1:8088/api/platform/health',timeout=10) as response:
         status=json.load(response)
     assert status['ok'] and status['otpConfigured'] and status['installerEnabled']
 except Exception:
     target.write_bytes(previous)
-    subprocess.run(['docker','compose','-f',str(source/'deploy/compose.yaml'),'up','-d','--no-deps','--no-build','--wait','app'],env={**os.environ,'PLATFORM_SHA':sha},check=True)
+    subprocess.run(['docker','compose','-f',str(source/'deploy/compose.yaml'),'up','-d','--force-recreate','--no-deps','--no-build','--wait','app'],env={**os.environ,'PLATFORM_SHA':sha},check=True)
     receipt['state']='failed_and_restored'
     (root/'pilot-approval-20261212.json').write_text(json.dumps(receipt,indent=2))
     raise
