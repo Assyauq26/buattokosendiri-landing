@@ -127,6 +127,22 @@ BEGIN
 END $$;
 REVOKE ALL ON FUNCTION platform_set_whatsapp_pause(uuid,boolean) FROM PUBLIC;
 -- Runtime role is provisioned on production by the server bootstrap, never a superuser.
+-- Historical identities are evidence, never an authenticated account or session.
+CREATE TABLE IF NOT EXISTS legacy_seller_recovery (
+ source_id uuid PRIMARY KEY, email text NOT NULL,
+ source_verified boolean NOT NULL, source_sha256 text NOT NULL,
+ imported_at timestamptz NOT NULL DEFAULT now(),
+ linked_seller_id uuid REFERENCES sellers(id), linked_at timestamptz,
+ CHECK (email=lower(email)), CHECK (source_sha256 ~ '^[a-f0-9]{64}$')
+);
+CREATE INDEX IF NOT EXISTS legacy_recovery_email ON legacy_seller_recovery(email);
+CREATE TABLE IF NOT EXISTS legacy_installation_recovery (
+ source_id uuid PRIMARY KEY, seller_source_id uuid NOT NULL REFERENCES legacy_seller_recovery(source_id),
+ domain text NOT NULL, status text NOT NULL, payload jsonb NOT NULL,
+ source_sha256 text NOT NULL CHECK (source_sha256 ~ '^[a-f0-9]{64}$'),
+ imported_at timestamptz NOT NULL DEFAULT now()
+);
+REVOKE ALL ON legacy_seller_recovery,legacy_installation_recovery FROM PUBLIC;
 DO $$ BEGIN
  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname='platform_app') THEN
   GRANT USAGE ON SCHEMA public TO platform_app;
@@ -135,6 +151,8 @@ DO $$ BEGIN
   GRANT SELECT,INSERT ON installation_history TO platform_app;
   GRANT SELECT,INSERT ON mail_audit,platform_audit TO platform_app;
   GRANT SELECT ON platform_admins TO platform_app;
+  GRANT SELECT ON legacy_seller_recovery TO platform_app;
+  GRANT UPDATE(linked_seller_id,linked_at) ON legacy_seller_recovery TO platform_app;
   GRANT EXECUTE ON FUNCTION platform_set_whatsapp_pause(uuid,boolean) TO platform_app;
   REVOKE INSERT, UPDATE, DELETE ON platform_admins FROM platform_app;
   REVOKE UPDATE, DELETE ON mail_audit,platform_audit FROM platform_app;

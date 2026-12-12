@@ -60,6 +60,30 @@ after(async () => {
   if (app) await new Promise((r) => app.close(r));
   await pool.end();
 });
+
+test('legacy identity requires fresh OTP, preserves UUID and grants no historic privileges', async () => {
+  const id=randomUUID(), address='recovered-identity@example.com';
+  await pool.query('INSERT INTO legacy_seller_recovery(source_id,email,source_verified,source_sha256) VALUES($1,$2,true,$3)',[id,address,'a'.repeat(64)]);
+  assert.equal((await pool.query('SELECT 1 FROM sellers WHERE id=$1',[id])).rowCount,0);
+  const issued=await req('/otp/request',{email:address,consent:CONSENT});
+  assert.equal(issued.status,200);
+  assert.equal((await req('/otp/verify',{challenge:issued.body.challenge,code:'wrong'})).status,422);
+  assert.equal((await pool.query('SELECT 1 FROM sellers WHERE id=$1',[id])).rowCount,0);
+  assert.equal((await req('/otp/verify',{challenge:issued.body.challenge,code:sent.get(issued.body.challenge).code})).status,200);
+  assert.equal((await pool.query('SELECT id FROM sellers WHERE email=$1',[address])).rows[0].id,id);
+  assert.equal((await pool.query('SELECT linked_seller_id FROM legacy_seller_recovery WHERE source_id=$1',[id])).rows[0].linked_seller_id,id);
+  assert.equal((await pool.query('SELECT 1 FROM platform_admins WHERE seller_id=$1',[id])).rowCount,0);
+  assert.equal((await req('/otp/verify',{challenge:issued.body.challenge,code:sent.get(issued.body.challenge).code})).status,401);
+});
+
+test('ambiguous legacy email never creates a replacement account', async () => {
+  const address='ambiguous-recovery@example.com';
+  for (let i=0;i<2;i++) await pool.query('INSERT INTO legacy_seller_recovery(source_id,email,source_verified,source_sha256) VALUES($1,$2,true,$3)',[randomUUID(),address,'a'.repeat(64)]);
+  const issued=await req('/otp/request',{email:address,consent:CONSENT});
+  assert.equal(issued.status,200);
+  assert.equal((await req('/otp/verify',{challenge:issued.body.challenge,code:sent.get(issued.body.challenge).code})).status,409);
+  assert.equal((await pool.query('SELECT 1 FROM sellers WHERE email=$1',[address])).rowCount,0);
+});
 test("latest release is pinned at issuance, persists across a new release, and lookup failures do not fall back", async () => {
   const owner=await session(pool,"latest-owner@example.com"); const headers={Cookie:owner.cookie};
   await req("/store",{...setup,name:"Latest Store",domain:"latest.example.com",adminEmail:"latest-owner@example.com"},headers);

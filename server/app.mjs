@@ -275,6 +275,19 @@ export function createApp({ pool, config, sendMail, checkDns = checkStoreDns, re
           )
         )
           return false;
+        const { rows: recovered } = await db.query(
+          'SELECT source_id FROM legacy_seller_recovery WHERE email=$1 ORDER BY source_id',
+          [otp.email],
+        );
+        // Fresh OTP proves current mailbox ownership. Historical verification,
+        // sessions and privileges never grant access. Ambiguous identities need
+        // operator reconciliation rather than a silently substituted account.
+        if (recovered.length > 1) reject(409, 'Identitas lama perlu ditinjau operator.');
+        const sellerId = recovered[0]?.source_id || randomUUID();
+        if (recovered.length) {
+          const collision = await db.query('SELECT 1 FROM sellers WHERE id=$1 AND email<>$2', [sellerId, otp.email]);
+          if (collision.rowCount) reject(409, 'Identitas lama perlu ditinjau operator.');
+        }
         await db.query(
           "UPDATE otp_challenges SET consumed_at=now() WHERE email=$1 AND consumed_at IS NULL",
           [otp.email],
@@ -283,7 +296,11 @@ export function createApp({ pool, config, sendMail, checkDns = checkStoreDns, re
           rows: [user],
         } = await db.query(
           "INSERT INTO sellers(id,email,consent_version) VALUES($1,$2,$3) ON CONFLICT(email) DO UPDATE SET consent_version=EXCLUDED.consent_version RETURNING id",
-          [randomUUID(), otp.email, CONSENT],
+          [sellerId, otp.email, CONSENT],
+        );
+        if (recovered.length) await db.query(
+          'UPDATE legacy_seller_recovery SET linked_seller_id=$1,linked_at=now() WHERE source_id=$2',
+          [user.id, sellerId],
         );
         await db.query(
           "INSERT INTO sessions(digest,seller_id,expires_at,authenticated_at) VALUES($1,$2,now()+interval '12 hours',now())",
