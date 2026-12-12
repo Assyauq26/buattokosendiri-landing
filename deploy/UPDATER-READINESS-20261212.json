@@ -1,0 +1,81 @@
+{
+  "platformSha": "cd687e61bf61193ef04030b5f3edcaecc0263fc0",
+  "hubifySource": "70de20dff37b90819392b0681c6677b6e82120f4",
+  "hubifyVersion": "1.9.2",
+  "platformImageUnchanged": true,
+  "hubifyImageUnchanged": true,
+  "routingAndLiveRuntimeEnvUnchanged": true,
+  "health": {
+    "ok": true,
+    "otpConfigured": true,
+    "installerEnabled": true
+  },
+  "oldSignerRecovered": false,
+  "additiveAuthorizedTrustRecovery": true,
+  "catalog": {
+    "sequence": 3,
+    "releaseCount": 0,
+    "keyId": "btos-release-202612-recovery",
+    "expiresAt": 1797225020
+  },
+  "signingKeyInWebApplication": false,
+  "historicalIdentities": 2,
+  "originalUuidLinked": 1,
+  "historicalInstallationDraft": 1,
+  "publicRegistration": false,
+  "publicProvisioning": false,
+  "provisioningVersion": "v1.9.2",
+  "timers": {
+    "btos-recovery-catalog.timer": "active",
+    "btos-production-backup.timer": "active",
+    "single-store-updater.service": "active"
+  },
+  "containers": [
+    {
+      "name": "/btos-platform-app-1",
+      "status": "running",
+      "health": "healthy",
+      "restarts": 0
+    },
+    {
+      "name": "/btos-platform-db-1",
+      "status": "running",
+      "health": "healthy",
+      "restarts": 0
+    },
+    {
+      "name": "/single-store-app-1",
+      "status": "running",
+      "health": "healthy",
+      "restarts": 0
+    },
+    {
+      "name": "/single-store-db-1",
+      "status": "running",
+      "health": "healthy",
+      "restarts": 0
+    },
+    {
+      "name": "/single-store-proxy-1",
+      "status": "running",
+      "health": null,
+      "restarts": 0
+    }
+  ],
+  "backup": "/var/backups/btos-encrypted/20261212T052051Z.tar.gz.aesgcm",
+  "backupRestore": {
+    "encryptedBackup": "/var/backups/btos-encrypted/20261212T052051Z.tar.gz.aesgcm",
+    "authenticatedDecryption": true,
+    "allFileDigestsVerified": true,
+    "bothDatabasesRestored": true,
+    "historicalIdentities": 2,
+    "linkedOriginalUuid": 1,
+    "historicalInstallations": 1,
+    "sqliteIntegrity": "ok",
+    "updaterSequence": "3",
+    "signingAndAppKeysIncluded": true,
+    "productionDatabaseModified": false
+  },
+  "memory": "total        used        free      shared  buff/cache   available\nMem:            1967         839         297          18        1057        1127\nSwap:           1987         476        1511",
+  "disk": "Filesystem      Size  Used Avail Use% Mounted on\n/dev/vda2        40G   24G   14G  64% /"
+}
