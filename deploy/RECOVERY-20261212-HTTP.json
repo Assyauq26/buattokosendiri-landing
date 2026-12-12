@@ -1,0 +1,130 @@
+{
+  "checkedAt": "2026-12-12T02:56:30.090Z",
+  "results": [
+    {
+      "host": "buattokosendiri.web.id",
+      "path": "/",
+      "method": "GET",
+      "status": 200,
+      "tlsVerified": true,
+      "expires": "Mar 12 01:54:40 2027 GMT",
+      "contentType": "text/html; charset=utf-8",
+      "bytes": 12052
+    },
+    {
+      "host": "buattokosendiri.web.id",
+      "path": "/pendaftaran/",
+      "method": "GET",
+      "status": 200,
+      "tlsVerified": true,
+      "expires": "Mar 12 01:54:40 2027 GMT",
+      "contentType": "text/html; charset=utf-8",
+      "bytes": 12046
+    },
+    {
+      "host": "buattokosendiri.web.id",
+      "path": "/panduan-instalasi/",
+      "method": "GET",
+      "status": 200,
+      "tlsVerified": true,
+      "expires": "Mar 12 01:54:40 2027 GMT",
+      "contentType": "text/html; charset=utf-8",
+      "bytes": 17162
+    },
+    {
+      "host": "buattokosendiri.web.id",
+      "path": "/panduan-instalasi/panduan-instalasi.pdf",
+      "method": "GET",
+      "status": 200,
+      "tlsVerified": true,
+      "expires": "Mar 12 01:54:40 2027 GMT",
+      "contentType": "application/pdf",
+      "bytes": 336137
+    },
+    {
+      "host": "buattokosendiri.web.id",
+      "path": "/api/platform/health",
+      "method": "GET",
+      "status": 200,
+      "tlsVerified": true,
+      "expires": "Mar 12 01:54:40 2027 GMT",
+      "contentType": "application/json; charset=utf-8",
+      "bytes": 58,
+      "health": {
+        "ok": true,
+        "otpConfigured": false,
+        "installerEnabled": false
+      }
+    },
+    {
+      "host": "buattokosendiri.web.id",
+      "path": "/api/platform/otp/request",
+      "method": "POST",
+      "status": 422,
+      "tlsVerified": true,
+      "expires": "Mar 12 01:54:40 2027 GMT",
+      "contentType": "application/json; charset=utf-8",
+      "bytes": 46
+    },
+    {
+      "host": "buattokosendiri.web.id",
+      "path": "/.env",
+      "method": "GET",
+      "status": 404,
+      "tlsVerified": true,
+      "expires": "Mar 12 01:54:40 2027 GMT",
+      "contentType": "application/json; charset=utf-8",
+      "bytes": 28
+    },
+    {
+      "host": "buattokosendiri.web.id",
+      "path": "/server/config.mjs",
+      "method": "GET",
+      "status": 404,
+      "tlsVerified": true,
+      "expires": "Mar 12 01:54:40 2027 GMT",
+      "contentType": "application/json; charset=utf-8",
+      "bytes": 28
+    },
+    {
+      "host": "buattokosendiri.web.id",
+      "path": "/bootstrap.sh",
+      "method": "GET",
+      "status": 503,
+      "tlsVerified": true,
+      "expires": "Mar 12 01:54:40 2027 GMT",
+      "contentType": "application/json; charset=utf-8",
+      "bytes": 44
+    },
+    {
+      "host": "www.buattokosendiri.web.id",
+      "path": "/",
+      "method": "GET",
+      "status": 301,
+      "tlsVerified": true,
+      "expires": "Mar 12 01:54:41 2027 GMT",
+      "location": "https://buattokosendiri.web.id/",
+      "bytes": 0
+    },
+    {
+      "host": "hubify.web.id",
+      "path": "/",
+      "method": "GET",
+      "status": 200,
+      "tlsVerified": true,
+      "expires": "Mar 12 00:26:51 2027 GMT",
+      "contentType": "text/html; charset=utf-8",
+      "bytes": 62601
+    },
+    {
+      "host": "hubify.web.id",
+      "path": "/api/v1/ready",
+      "method": "GET",
+      "status": 200,
+      "tlsVerified": true,
+      "expires": "Mar 12 00:26:51 2027 GMT",
+      "contentType": "application/json",
+      "bytes": 42
+    }
+  ]
+}
