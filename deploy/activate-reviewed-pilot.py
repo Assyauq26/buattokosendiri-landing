@@ -1,7 +1,11 @@
 from pathlib import Path
-import json, os, subprocess
+import json, os, subprocess, fcntl
 from datetime import datetime, timezone
 os.umask(0o077)
+assert os.geteuid()==0
+lock=open('/run/btos-platform-deploy.lock','w')
+fcntl.flock(lock,fcntl.LOCK_EX | fcntl.LOCK_NB)
+subprocess.run(['python3',str(Path('/opt/btos-platform/current').resolve()/'deploy/verify-target.py')],check=True)
 root=Path('/etc/btos-platform')
 sha=(root/'deployed-sha').read_text().strip()
 assert sha=='cd687e61bf61193ef04030b5f3edcaecc0263fc0'
@@ -19,7 +23,7 @@ previous=target.read_bytes()
 assert json.loads(previous)==[]
 checkpoint=Path('/var/backups/btos-legacy-recovery/pilot-releases.before-activation.json')
 with checkpoint.open('xb') as file: file.write(previous)
-receipt={'activatedAt':datetime.now(timezone.utc).isoformat(),'authorization':'Owner requested bounded pilot provisioning; separate new-VPS installation test waived by owner','release':release,'officialArchiveFilesVerified':True,'publicProvisioning':False,'updaterSignatureChecksChanged':False,'catalogSignatureAvailable':False,'mode':'existing explicitly-approved pinned pilot mechanism; updater signing remains required','pilotRecipientCount':1}
+receipt={'state':'prepared','activatedAt':None,'authorization':'Owner requested bounded pilot provisioning; separate new-VPS installation test waived by owner','release':release,'officialArchiveFilesVerified':True,'publicProvisioning':False,'updaterSignatureChecksChanged':False,'catalogSignatureAvailable':False,'mode':'existing explicitly-approved pinned pilot mechanism; updater signing remains required','pilotRecipientCount':1}
 (root/'pilot-approval-20261212.json').write_text(json.dumps(receipt,indent=2))
 target.write_text(json.dumps([release],indent=2)+'\n')
 target.chmod(0o644)
@@ -32,5 +36,9 @@ try:
 except Exception:
     target.write_bytes(previous)
     subprocess.run(['docker','compose','-f',str(source/'deploy/compose.yaml'),'up','-d','--no-deps','--no-build','--wait','app'],env={**os.environ,'PLATFORM_SHA':sha},check=True)
+    receipt['state']='failed_and_restored'
+    (root/'pilot-approval-20261212.json').write_text(json.dumps(receipt,indent=2))
     raise
+receipt.update(state='active',activatedAt=datetime.now(timezone.utc).isoformat())
+(root/'pilot-approval-20261212.json').write_text(json.dumps(receipt,indent=2))
 print(json.dumps({'pilot_enabled':True,'version':release['version'],'public_registration':False,'public_provisioning':False,'new_installs_executed':0}))
