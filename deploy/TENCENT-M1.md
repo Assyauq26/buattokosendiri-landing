@@ -1,5 +1,9 @@
 # Operasi platform M1 pada Tencent
 
+> Historical runbook. The old IP and hostname below describe the November
+> deployment. For the authorized December recovery, use
+> [TENCENT-NEW-VPS.md](TENCENT-NEW-VPS.md); do not deploy to the expired old VPS.
+
 Target operator adalah ubuntu@43.173.41.24 dengan alias bts-tencent-m1 dan
 host key ED25519 yang diverifikasi. VPS yang sama masih melayani Hubify melalui
 proxy Docker single-store-proxy-1 pada 80/443. Platform menggunakan proyek Compose

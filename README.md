@@ -2,7 +2,7 @@
 
 Platform pusat untuk landing, pendaftaran seller melalui OTP, wizard instalasi,
 dan pemantauan provisioning. Jalankan satu deployment platform permanen pada
-Tencent 43.173.41.24. Hubify adalah lingkungan pengembangan aplikasi toko.
+Tencent 43.173.1.205. Hubify adalah lingkungan pengembangan aplikasi toko.
 Installer, database toko, storefront, dan dashboard tetap dikelola oleh
 repository Assyauq26/buattokoonline dan berjalan pada VPS masing-masing seller.
 
